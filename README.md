@@ -92,13 +92,12 @@ Type: `(string | {
 	context?: string
 	from: string
 	to?: string
+	relativeToPath?: boolean
 })[]`
 
 A list of patterns (globs) to copy.
 
 The glob is relative to `cwd()` joined with `options?.context` and `pattern?.context`.
-
-The `pattern?.to` is relative to `esbuildOptions.outdir` joined with `options?.to`.
 
 ```javascript
 import esbuild from 'esbuild'
@@ -123,6 +122,46 @@ await esbuild.build({
 	// ...
 })
 ```
+
+#### `pattern?.to`
+
+Type: string
+
+Default: ''
+
+The `pattern?.to` is relative to `esbuildOptions.outdir` joined with `options?.to`.
+
+#### `pattern?.relativeToPath`
+Type: `boolean`
+
+Default: `true`
+
+If `pattern?.relativeToPath` is set to `false` files will be copied directly to `pattern[].to`, without keeping original paths
+
+e.g. config below
+```javascript
+copyWithHashPlugin({
+	context: 'src/assets',
+	patterns: [
+		{
+			from: '**/*.png',
+			to: 'assets',
+			relativeToPath: false,
+		}
+	]
+});
+```
+for files list:\
+src/assets/images/foo.png\
+src/assets/logos/bar.png
+
+will result in:\
+`{esbuildOptions.outdir}/`assets/foo.png
+`{esbuildOptions.outdir}/`assets/bar.png
+
+by default when `pattern?.relativeToPath` is set to `true` result will be\
+`{esbuildOptions.outdir}/`assets/images/foo.png\
+`{esbuildOptions.outdir}/`assets/logos/bar.png
 
 ### `options?.to`
 

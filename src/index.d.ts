@@ -10,6 +10,7 @@ export interface CopyWithHashPluginOptions {
 		context?: string
 		from: string
 		to?: string
+		relativeToPath?: boolean
 	})[]
 	to?: string
 }

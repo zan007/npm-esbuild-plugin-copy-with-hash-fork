@@ -77,13 +77,15 @@ export = (options: CopyWithHashPluginOptions): Plugin => ({
 
 		outer: for (let i = 0; i < patterns.length; i++) {
 			const value = patterns[i];
-			let context = '', from: string, to = '';
+			let context = '', from: string, to = '', relativeToPath = true;
 			if (typeof value === 'string') {
 				from = value;
 			} else {
 				if (value.context) context = value.context;
 				from = value.from;
 				if (value.to) to = value.to;
+
+				if (value.relativeToPath !== undefined) relativeToPath = value.relativeToPath;
 			}
 			// const fromGlob = join(absWorkingDir, rootContext, context, from);
 			const fromGlob = join(rootContext, context, from);
@@ -107,7 +109,7 @@ export = (options: CopyWithHashPluginOptions): Plugin => ({
 				const file = files[j];
 				const rel = relative(join(rootContext, context), file);
 				const dir = dirname(rel);
-				const anOutDir = join(relOutDir, to, dir);
+				const anOutDir = relativeToPath ? join(relOutDir, to, dir) : join(relOutDir, to);
 				if (!existsSync(anOutDir) || !statSync(anOutDir).isDirectory()) {
 					mkdirSync(anOutDir, { recursive: true });
 				}

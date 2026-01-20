@@ -445,4 +445,67 @@ describe('copyWithHashPlugin', () => {
 		expect(existsSync(join(DEFAULT_OUT_DIR, `${withHash}.map`))).toBe(false);
 	});
 
+	test('it should copy files directly to patterns[].to without keeping path from source folder tree', async () => {
+		const to = 'foo';
+		const someHash = 'someHash';
+		const extension = 'js';
+
+		await require('esbuild').build(
+			buildOptions({
+				addHashesToFileNames: true,
+				context: 'node_modules/esbuild',
+				patterns: [{
+					from: `**/*.${extension}`,
+					to,
+					relativeToPath: false
+				}],
+				hash: () => someHash
+			})
+		);
+		const expectedFileNames: string[] = [
+			'main.js',
+			'install.js'
+		];
+
+		expectedFileNames.forEach(fileName => {
+			const withHash = `${fileName.replace(`.${extension}`, '')}-${someHash}.${extension}`;
+
+			expect(existsSync(join(DEFAULT_OUT_DIR, to, fileName))).toBe(false);
+			expect(existsSync(join(DEFAULT_OUT_DIR, to, withHash))).toBe(true);
+		})
+	})
+	test('it should copy files with keeping path from source folder tree', async () => {
+		const to = 'foo';
+		const manifest = 'myManifest.json';
+		const manifestPath = join(DEFAULT_OUT_DIR, manifest);
+
+		await require('esbuild').build(
+			buildOptions({
+				addHashesToFileNames: true,
+				context: 'node_modules/esbuild',
+				patterns: [{
+					from: '**/*.js',
+					to,
+					relativeToPath: true
+				}],
+				manifest
+			})
+		);
+
+		expect(existsSync(manifestPath)).toBe(true);
+
+		const buffer = readFileSync(manifestPath);
+		const obj = JSON.parse(buffer.toString());
+
+		const expectedFileNames: string[] = [
+			'lib/main.js',
+			'install.js'
+		];
+
+		expectedFileNames.forEach(fileName => {
+			const withHash = obj[fileName];
+			expect(existsSync(join(DEFAULT_OUT_DIR, to, fileName))).toBe(false);
+			expect(existsSync(join(DEFAULT_OUT_DIR, to, withHash))).toBe(true);
+		})
+	})
 });
